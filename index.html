@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adega Uzumaki</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        html,
+        body {
+            overflow-x: hidden;
+            background: #050507;
+            color: white;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at top,
+                    rgba(249, 115, 22, 0.25),
+                    transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: #0d0d12;
+            position: relative;
+            z-index: 1;
+            padding-bottom: 100px;
+        }
+
+        /* HEADER */
+
+        header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #f97316;
+        }
+
+        .cart-btn {
+            background: #1a1a24;
+            border: none;
+            color: white;
+            padding: 10px 14px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* BANNER */
+
+        .banner {
+            margin: 0 20px;
+            padding: 24px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #1a1a24, #111118);
+            border: 1px solid rgba(249, 115, 22, 0.2);
+        }
+
+        .banner h1 {
+            font-size: 30px;
+            line-height: 1.2;
+        }
+
+        .banner span {
+            color: #f97316;
+        }
+
+        .banner p {
+            color: #bdbdbd;
+            margin-top: 12px;
+            line-height: 1.5;
+        }
+
+        /* CATEGORIAS */
+
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            padding: 20px;
+        }
+
+        .category {
+            background: #17171f;
+            border-radius: 18px;
+            padding: 16px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: .3s;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .category:hover {
+            transform: translateY(-4px);
+            border-color: #f97316;
+        }
+
+        .category h3 {
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        /* PRODUTOS */
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            padding: 20px;
+        }
+
+        .product {
+            background: #17171f;
+            border-radius: 22px;
+            overflow: hidden;
+            transition: .3s;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .product:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 0 20px rgba(249, 115, 22, 0.25);
+        }
+
+        .product img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 14px;
+        }
+
+        .product-title {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .product-description {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 6px;
+        }
+
+        .product-bottom {
+            margin-top: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .price {
+            color: #f97316;
+            font-weight: 700;
+        }
+
+        .buy-btn {
+            border: none;
+            background: #f97316;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* CARRINHO */
+
+        .cart {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 430px;
+            height: 100vh;
+            background: #111118;
+            z-index: 9999;
+
+            display: flex;
+            flex-direction: column;
+
+            opacity: 0;
+            pointer-events: none;
+            transition: .3s;
+        }
+
+        .cart.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .cart-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-cart {
+            background: #f97316;
+            border: none;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        #cartItems {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .cart-item {
+            background: #1a1a24;
+            padding: 14px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+        }
+
+        .cart-item h3 {
+            margin-bottom: 8px;
+        }
+
+        .remove-btn {
+            width: 100%;
+            margin-top: 10px;
+            border: none;
+            background: #ef4444;
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .cart-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            background: #111118;
+        }
+
+        .input-field {
+            width: 100%;
+            margin-top: 12px;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            background: #1a1a24;
+            color: white;
+            outline: none;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            margin-top: 14px;
+            border: none;
+            background: #f97316;
+            color: white;
+            padding: 14px;
+            border-radius: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* MENU */
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 430px;
+
+            background: #101015;
+
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+
+            padding: 14px 0;
+
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+
+            z-index: 999;
+        }
+
+        .nav-item {
+            text-align: center;
+            color: #9ca3af;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            color: #f97316;
+        }
+
+        @media(max-width:500px) {
+            .products {
+                grid-template-columns: 1fr;
+            }
+
+            .categories {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .category img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <header>
+
+            <div class="logo">
+                Adega Uzumaki
+            </div>
+
+            <button class="cart-btn" onclick="openCart()">
+                🛒 Carrinho
+            </button>
+
+        </header>
+
+        <section class="banner">
+
+            <h1>
+                A SUA ADEGA ONLINE <span>CHEGOU</span>
+            </h1>
+
+            <p>
+                Atendemos ao Condomínio Forte São Mateus e região até 1km 🚀
+            </p>
+
+        </section>
+
+        <section class="categories">
+
+            <div class="category" onclick="filterProducts('Essência')">
+                <img src="naruto.png" alt="Essências">
+                <h3>Essências</h3>
+            </div>
+
+            <div class="category" onclick="filterProducts('Carvão')">
+                <img src="naruto.png" alt="Carvão">
+                <h3>Carvão</h3>
+            </div>
+
+            <div class="category" onclick="filterProducts('Alumínio')">
+                <img src="naruto.png" alt="aluminio">
+                <h3>Alumínio</h3>
+            </div>
+
+            <div class="category" onclick="filterProducts('Kit')">
+                <img src="naruto.png" alt="Acessórios">
+                <h3>Acessórios</h3>
+            </div>
+
+        </section>
+
+        <section class="products" id="products"></section>
+
+    </div>
+
+    <!-- CARRINHO -->
+
+    <div class="cart" id="cart">
+
+        <div class="cart-header">
+
+            <h2>Seu Carrinho</h2>
+
+            <button class="close-cart" onclick="closeCart()">
+                Fechar
+            </button>
+
+        </div>
+
+        <div id="cartItems"></div>
+
+        <div class="cart-footer">
+
+            <input type="text" id="clientName" placeholder="Seu nome" class="input-field">
+
+            <input type="text" id="clientPhone" placeholder="Seu telefone" class="input-field">
+
+            <input type="text" id="clientAddress" placeholder="Seu endereço (bloco e apt)" class="input-field">
+            <select id="deliveryType" class="input-field">
+
+                <option value="0">
+                    🚚 Condomínio Forte São Mateus — Entrega Grátis
+                </option>
+
+                <option value="4">
+                    🛵 Outro endereço — Taxa R$ 4,00
+                </option>
+
+            </select>
+            <div id="deliveryFee" style="
+margin-top:10px;
+color:#9ca3af;
+font-size:14px;
+">
+                🚚 Taxa de entrega: R$ 0,00
+            </div>
+            <h2 id="cartTotal" style="margin-top:15px; color:#f97316; font-size:22px;">
+                Total: R$ 0,00
+            </h2>
+
+            <button class="checkout-btn" onclick="showPaymentOptions()">
+                Finalizar Pedido
+            </button>
+
+            <div id="paymentOptions" style="display:none;">
+
+                <button class="checkout-btn" onclick="checkoutPix()">
+                    💳 Pagar no PIX
+                </button>
+
+                <button class="checkout-btn" onclick="checkoutMoney()">
+                    💵 Pagar em Dinheiro
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- MENU -->
+
+    <nav class="bottom-nav">
+
+        <div class="nav-item active" onclick="renderProducts(products)">
+            🏠<br>
+            Home
+        </div>
+
+        <div class="nav-item" onclick="openCart()">
+            🛒<br>
+            Carrinho
+        </div>
+
+    </nav>
+
+    <script>
+
+        const products = [
+
+            {
+                name: 'Essência 7 belo',
+                category: 'Essência',
+                description: 'ZIGGY',
+                price: 'R$ 12,00',
+                image: '7belo.jpeg'
+            },
+
+            {
+                name: 'Essência frutas roxas',
+                category: 'Essência',
+                description: 'ZIGGY',
+                price: 'R$ 12,00',
+                image: 'frutasroxas.jpeg'
+            },
+
+            {
+                name: 'Essência frutas verdes',
+                category: 'Essência',
+                description: 'ZIGGY',
+                price: 'R$ 12,00',
+                image: 'frutasverdes.jpeg'
+            },
+
+            {
+                name: 'Essência frutti',
+                category: 'Essência',
+                description: 'ZIGGY',
+                price: 'R$ 12,00',
+                image: 'frutti.jpeg'
+            },
+
+            {
+                name: 'Essência Goiaba',
+                category: 'Essência',
+                description: 'ZIGGY',
+                price: 'R$ 12,00',
+                image: 'goiaba.jpeg'
+            },
+
+            {
+                name: 'Essência Limão',
+                category: 'Essência',
+                description: 'ZIGGY',
+                price: 'R$ 12,00',
+                image: 'lemon.jpeg'
+            },
+
+
+
+
+            {
+                name: 'Carvão Coco ',
+                category: 'Carvão',
+                description: 'caixa',
+                price: 'R$ 30,00',
+                image: 'carvao.jpeg'
+            },
+
+            {
+                name: 'Carvão Coco ',
+                category: 'Carvão',
+                description: 'unidade',
+                price: 'R$ 1,00',
+                image: 'unidade.jpeg'
+            },
+
+            {
+                name: 'Alumínio ',
+                category: 'Alumínio',
+                description: 'Caixa',
+                price: 'R$ 12,90',
+                image: 'aluminio.jpeg'
+            },
+
+            {
+                name: 'Alumínio ',
+                category: 'Alumínio',
+                description: 'unidade',
+                price: 'R$ 0,50',
+                image: 'alumu.jpeg'
+            },
+
+            {
+                name: 'Borracha narguile ',
+                category: 'Kit',
+                description: 'Corpo',
+                price: 'R$ 0,75',
+                image: 'borrachacorpo.jpg'
+            },
+
+            {
+                name: 'Borracha narguile ',
+                category: 'Kit',
+                description: 'Rosh',
+                price: 'R$ 0,50',
+                image: 'borracharosh.jpeg'
+            },
+
+            {
+                name: 'Borracha narguile ',
+                category: 'Kit',
+                description: 'Vaso',
+                price: 'R$ 2,00',
+                image: 'borrachavaso.jpg'
+            },
+
+            {
+                name: 'Rosh Alumínio ',
+                category: 'Kit',
+                description: 'Rosh',
+                price: 'R$ 40,00',
+                image: 'rosh.jpeg'
+            },
+
+            {
+                name: 'Vaso Narguile ',
+                category: 'Kit',
+                description: 'vaso',
+                price: 'R$ 45,00',
+                image: 'vaso.jpg'
+            }
+
+        ];
+
+        const productContainer = document.getElementById('products');
+        const cartContainer = document.getElementById('cartItems');
+
+        let cart = [];
+        window.onload = () => {
+
+            renderProducts();
+
+            document.getElementById('deliveryType')
+                .addEventListener('change', calculateTotal);
+
+            calculateTotal();
+
+        }
+
+        function renderProducts(list = products) {
+
+            productContainer.innerHTML = '';
+
+            list.forEach((product) => {
+
+                productContainer.innerHTML += `
+
+                <div class="product">
+
+                    <img src="${product.image}">
+
+                    <div class="product-info">
+
+                        <div class="product-title">
+                            ${product.name}
+                        </div>
+
+                        <div class="product-description">
+                            ${product.description}
+                        </div>
+
+                        <div class="product-bottom">
+
+                            <div class="price">
+                                ${product.price}
+                            </div>
+
+                            <button class="buy-btn"
+                            onclick="addToCart('${product.name}')">
+                            Comprar
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                `;
+            });
+        }
+
+        renderProducts();
+
+        function filterProducts(category) {
+
+            const filtered = products.filter(product =>
+                product.category === category
+            );
+
+            renderProducts(filtered);
+        }
+
+        function addToCart(name) {
+
+            const product = products.find(p => p.name === name);
+
+            cart.push(product);
+
+            renderCart();
+
+            calculateTotal();
+
+            openCart();
+        }
+
+        function renderCart() {
+
+            cartContainer.innerHTML = '';
+
+            if (cart.length === 0) {
+
+                cartContainer.innerHTML =
+                    '<p>Seu carrinho está vazio.</p>';
+                calculateTotal();
+
+                return;
+            }
+
+            cart.forEach((item, index) => {
+
+                cartContainer.innerHTML += `
+
+                <div class="cart-item">
+
+                    <h3>${item.name}</h3>
+
+                    <p>${item.price}</p>
+
+                    <button
+                    class="remove-btn"
+                    onclick="removeItem(${index})">
+
+                    ❌ Remover
+
+                    </button>
+
+                </div>
+
+                `;
+            });
+            calculateTotal();
+
+        }
+
+        function calculateTotal() {
+
+            let total = 0;
+
+            cart.forEach(item => {
+
+                total += parseFloat(
+                    item.price
+                        .replace('R$', '')
+                        .replace(',', '.')
+                );
+
+            });
+
+            const deliveryFee = parseFloat(
+                document.getElementById('deliveryType').value
+            );
+
+            const finalTotal = total + deliveryFee;
+
+            document.getElementById('cartTotal')
+                .innerText =
+                `Total: R$ ${finalTotal.toFixed(2).replace('.', ',')}`;
+
+            document.getElementById('deliveryFee')
+                .innerText =
+                `🚚 Taxa de entrega: R$ ${deliveryFee.toFixed(2).replace('.', ',')}`;
+
+            return {
+                productsTotal: total,
+                deliveryFee,
+                finalTotal
+            };
+        }
+
+
+        function removeItem(index) {
+
+            cart.splice(index, 1);
+
+            renderCart();
+
+            calculateTotal();
+        }
+
+        function openCart() {
+            document.getElementById('cart')
+                .classList.add('active');
+        }
+
+        function closeCart() {
+            document.getElementById('cart')
+                .classList.remove('active');
+        }
+
+        function showPaymentOptions() {
+
+            const payment =
+                document.getElementById('paymentOptions');
+
+            payment.style.display =
+                payment.style.display === 'block'
+                    ? 'none'
+                    : 'block';
+        }
+
+        function checkoutPix() {
+
+            finishOrder('💳 PAGAMENTO VIA PIX');
+        }
+
+        function checkoutMoney() {
+
+            finishOrder('💵 PAGAMENTO EM DINHEIRO');
+        }
+
+        function finishOrder(paymentType) {
+
+            if (cart.length === 0) {
+
+                alert('Seu carrinho está vazio.');
+                return;
+
+            }
+            const totals = calculateTotal();
+
+            const name =
+                document.getElementById('clientName').value;
+
+            const phoneClient =
+                document.getElementById('clientPhone').value;
+
+            const address =
+                document.getElementById('clientAddress').value;
+
+            if (!name || !phoneClient || !address) {
+
+                alert('Preencha todos os campos.');
+                return;
+            }
+
+            const phone = '5511984039699';
+
+            let message = `${paymentType}%0A%0A`;
+
+            message += `👤 Nome: ${name}%0A`;
+            message += `📞 Telefone: ${phoneClient}%0A`;
+            message += `📍 Endereço: ${address}%0A%0A`;
+
+            const deliveryText =
+                document.getElementById('deliveryType')
+                    .options[
+                    document.getElementById('deliveryType').selectedIndex
+                ].text;
+
+            message += `🚚 Entrega: ${deliveryText}%0A%0A`;
+            message += `🛒 PEDIDO:%0A`;
+
+            cart.forEach(item => {
+
+                message += `• ${item.name} - ${item.price}%0A`;
+            });
+            message += `%0A🚚 Taxa de entrega: R$ ${totals.deliveryFee.toFixed(2).replace('.', ',')}`;
+
+            message += `%0A💰 TOTAL FINAL: R$ ${totals.finalTotal.toFixed(2).replace('.', ',')}`;
+
+            window.open(
+                `https://wa.me/${phone}?text=${message}`,
+                '_blank'
+            );
+        }
+
+    </script>
+
+</body>
+
+</html>
